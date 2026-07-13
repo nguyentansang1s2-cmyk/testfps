@@ -9,10 +9,8 @@
 <style>
   :root{
     --bg:#0a0d0c;
-    --bg-panel:#10514012;
     --panel:#111716;
     --panel-2:#0d1211;
-    --grid:#1c2624;
     --line:#233029;
     --text:#dcefe6;
     --muted:#6f8781;
@@ -26,6 +24,7 @@
     --l5:#e39a4f;
     --l6:#ef5c5c;
     --l7:#ff3d9e;
+    --l8:#ff1f2e;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -93,9 +92,9 @@
   /* level selector */
   .levels{
     display:grid;
-    grid-template-columns:repeat(7,1fr);
+    grid-template-columns:repeat(8,1fr);
     gap:6px;
-    margin-bottom:16px;
+    margin-bottom:8px;
   }
   .lvl-btn{
     position:relative;
@@ -103,7 +102,7 @@
     border:1px solid var(--line);
     border-bottom:3px solid var(--line);
     border-radius:6px;
-    padding:10px 6px 8px;
+    padding:10px 4px 8px;
     cursor:pointer;
     text-align:center;
     font-family:'JetBrains Mono',monospace;
@@ -113,13 +112,13 @@
     -webkit-tap-highlight-color:transparent;
   }
   .lvl-btn .n{
-    font-size:10px;
+    font-size:9px;
     opacity:0.6;
     display:block;
     margin-bottom:3px;
   }
   .lvl-btn .name{
-    font-size:12px;
+    font-size:11px;
     font-weight:700;
     display:block;
     line-height:1.25;
@@ -131,7 +130,7 @@
     margin-top:6px;
   }
   .lvl-btn .bars i{
-    width:4px;
+    width:3.5px;
     height:8px;
     background:var(--line);
     border-radius:1px;
@@ -148,6 +147,12 @@
   .lvl-btn.active[data-lvl="5"]{border-color:var(--l5); border-bottom-color:var(--l5); box-shadow:0 0 14px -6px var(--l5);}
   .lvl-btn.active[data-lvl="6"]{border-color:var(--l6); border-bottom-color:var(--l6); box-shadow:0 0 14px -6px var(--l6);}
   .lvl-btn.active[data-lvl="7"]{border-color:var(--l7); border-bottom-color:var(--l7); box-shadow:0 0 16px -4px var(--l7);}
+  .lvl-btn.active[data-lvl="8"]{border-color:var(--l8); border-bottom-color:var(--l8); box-shadow:0 0 20px -3px var(--l8); animation:pulse-danger 1s ease-in-out infinite;}
+
+  @keyframes pulse-danger{
+    0%,100%{box-shadow:0 0 20px -3px var(--l8);}
+    50%{box-shadow:0 0 28px 2px var(--l8);}
+  }
 
   .lvl-btn[data-lvl="1"] .bars i:nth-child(-n+1){background:var(--l1);}
   .lvl-btn[data-lvl="2"] .bars i:nth-child(-n+2){background:var(--l2);}
@@ -156,6 +161,26 @@
   .lvl-btn[data-lvl="5"] .bars i:nth-child(-n+5){background:var(--l5);}
   .lvl-btn[data-lvl="6"] .bars i:nth-child(-n+6){background:var(--l6);}
   .lvl-btn[data-lvl="7"] .bars i:nth-child(-n+7){background:var(--l7);}
+  .lvl-btn[data-lvl="8"] .bars i:nth-child(-n+8){background:var(--l8);}
+
+  .lvl-btn[data-lvl="8"] .name{color:var(--l8);}
+
+  /* warning banner for level 8 */
+  .danger-warn{
+    display:none;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--l8);
+    background:rgba(255,31,46,0.08);
+    border:1px solid rgba(255,31,46,0.35);
+    border-radius:6px;
+    padding:8px 12px;
+    margin-bottom:16px;
+    line-height:1.6;
+    letter-spacing:0.2px;
+  }
+  .danger-warn.show{display:block;}
+  .danger-warn b{color:var(--l8);}
 
   /* readout panel */
   .readout{
@@ -300,6 +325,11 @@
     color:var(--l6);
     border-color:var(--l6);
   }
+  #toggleBtn.danger{
+    background:var(--l8);
+    border-color:var(--l8);
+    color:#1a0508;
+  }
   #resetBtn{color:var(--muted); background:var(--panel-2);}
   #resetBtn:hover{color:var(--text); border-color:var(--muted);}
 
@@ -335,13 +365,19 @@
   </header>
 
   <div class="levels" id="levels">
-    <div class="lvl-btn" data-lvl="1"><span class="n">01</span><span class="name">Cực nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="2"><span class="n">02</span><span class="name">Siêu nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="3"><span class="n">03</span><span class="name">Nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="4"><span class="n">04</span><span class="name">Trung bình</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="5"><span class="n">05</span><span class="name">Hơi nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="6"><span class="n">06</span><span class="name">Nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="7"><span class="n">07</span><span class="name">Bất khả thi</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="1"><span class="n">01</span><span class="name">Cực nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="2"><span class="n">02</span><span class="name">Siêu nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="3"><span class="n">03</span><span class="name">Nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="4"><span class="n">04</span><span class="name">Trung bình</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="5"><span class="n">05</span><span class="name">Hơi nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="6"><span class="n">06</span><span class="name">Nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="7"><span class="n">07</span><span class="name">Bất khả thi</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="8"><span class="n">08</span><span class="name">Tận thế</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  </div>
+
+  <div class="danger-warn" id="dangerWarn">
+    ⚠ <b>MỨC TẬN THẾ</b> — 1.000.000 hạt, phối màu đỏ giả lập chiều sâu 3D. Cực kỳ nặng: máy yếu / điện thoại có thể
+    <b>đơ vài giây</b> hoặc trình duyệt báo "trang không phản hồi". Nhấn Bắt đầu sẽ có xác nhận trước khi chạy.
   </div>
 
   <div class="readout">
@@ -379,9 +415,9 @@
   </div>
 
   <div class="footnote">
-    <b>Cách dùng:</b> chọn 1 trong 7 mức tải, bấm Bắt đầu — bài đo sẽ tự chạy đúng 15 giây rồi tự dừng và hiện kết quả.
+    <b>Cách dùng:</b> chọn 1 trong 8 mức tải, bấm Bắt đầu — bài đo sẽ tự chạy đúng 15 giây rồi tự dừng và hiện kết quả.
     Có thể bấm Dừng sớm hơn nếu muốn. Mức càng cao thì càng nhiều vật thể + hiệu ứng đổ bóng, buộc GPU/CPU làm việc nhiều hơn.
-    Mức "Bất khả thi" dùng 12.000 vật thể + đổ bóng nặng, hầu hết máy sẽ tụt FPS sâu — đúng như tên gọi.
+    Mức "Tận thế" dùng 1 triệu hạt màu đỏ có chiều sâu giả 3D — hầu như không máy nào giữ được khung hình mượt.
     Kết quả chỉ mang tính so sánh tương đối giữa các thiết bị/trình duyệt, không phải chỉ số benchmark chính thức.
   </div>
 
@@ -390,13 +426,14 @@
 <script>
 (function(){
   const LEVELS = {
-    1: { name:"Cực nhẹ",   count:25,   radius:[2,3.5],speed:[0.3,1.0], shadow:0,  trailAlpha:1,    color:[62,207,127] },
-    2: { name:"Siêu nhẹ",  count:70,   radius:[2,4],  speed:[0.4,1.2], shadow:0,  trailAlpha:1,    color:[79,227,138] },
-    3: { name:"Nhẹ",       count:280,  radius:[2,4.5],speed:[0.5,1.6], shadow:0,  trailAlpha:1,    color:[143,227,79] },
-    4: { name:"Trung bình",count:900,  radius:[2,5],  speed:[0.6,2.0], shadow:6,  trailAlpha:0.35, color:[227,199,79] },
-    5: { name:"Hơi nặng",  count:2200, radius:[2,5.5],speed:[0.8,2.4], shadow:14, trailAlpha:0.16, color:[227,154,79] },
-    6: { name:"Nặng",      count:5000, radius:[2,6],  speed:[1.0,2.8], shadow:24, trailAlpha:0.08, color:[239,92,92] },
-    7: { name:"Bất khả thi",count:12000,radius:[1.5,5],speed:[1.2,3.2],shadow:34, trailAlpha:0.04, color:[255,61,158] }
+    1: { name:"Cực nhẹ",    count:25,      radius:[2,3.5], speed:[0.3,1.0], shadow:0,  trailAlpha:1,    color:[62,207,127],  mode:'arc' },
+    2: { name:"Siêu nhẹ",   count:70,      radius:[2,4],   speed:[0.4,1.2], shadow:0,  trailAlpha:1,    color:[79,227,138],  mode:'arc' },
+    3: { name:"Nhẹ",        count:280,     radius:[2,4.5], speed:[0.5,1.6], shadow:0,  trailAlpha:1,    color:[143,227,79],  mode:'arc' },
+    4: { name:"Trung bình", count:900,     radius:[2,5],   speed:[0.6,2.0], shadow:6,  trailAlpha:0.35, color:[227,199,79],  mode:'arc' },
+    5: { name:"Hơi nặng",   count:2200,    radius:[2,5.5], speed:[0.8,2.4], shadow:14, trailAlpha:0.16, color:[227,154,79],  mode:'arc' },
+    6: { name:"Nặng",       count:5000,    radius:[2,6],   speed:[1.0,2.8], shadow:24, trailAlpha:0.08, color:[239,92,92],   mode:'arc' },
+    7: { name:"Bất khả thi",count:12000,   radius:[1.5,5], speed:[1.2,3.2], shadow:34, trailAlpha:0.04, color:[255,61,158],  mode:'arc' },
+    8: { name:"Tận thế",    count:1000000, radius:[0.6,2.2],speed:[0.4,2.2],shadow:0,  trailAlpha:1,    color:[255,31,46],   mode:'rect3d', tiers:6 }
   };
 
   const TEST_DURATION = 15; // seconds
@@ -404,11 +441,13 @@
   let currentLevel = 1;
   let running = false;
   let particles = [];
+  let tierRanges = []; // for rect3d mode: [{start,end,fillStyle,size}]
   let stageCanvas = document.getElementById('stress');
   let stageCtx = stageCanvas.getContext('2d');
   let scopeCanvas = document.getElementById('scope');
   let scopeCtx = scopeCanvas.getContext('2d');
   let idleMsg = document.getElementById('idleMsg');
+  let dangerWarn = document.getElementById('dangerWarn');
 
   let lastTime = 0;
   let smoothedFps = 0;
@@ -442,8 +481,8 @@
 
   function rand(a,b){ return a + Math.random()*(b-a); }
 
-  function makeParticles(level){
-    const cfg = LEVELS[level];
+  // Standard particle builder (levels 1-7): simple bouncing circles
+  function makeParticlesArc(cfg){
     const w = stageCanvas.width, h = stageCanvas.height;
     const arr = [];
     for(let i=0;i<cfg.count;i++){
@@ -454,7 +493,47 @@
         r: rand(cfg.radius[0], cfg.radius[1])
       });
     }
+    tierRanges = [];
     return arr;
+  }
+
+  // Extreme particle builder (level 8): pseudo-3D depth field, grouped into
+  // tiers so we only switch fillStyle a handful of times per frame instead
+  // of once per particle — this is what keeps 1,000,000 points drawable at all.
+  function makeParticlesRect3D(cfg){
+    const w = stageCanvas.width, h = stageCanvas.height;
+    const arr = [];
+    const tiers = cfg.tiers;
+    const perTier = Math.floor(cfg.count / tiers);
+    const [r,g,b] = cfg.color;
+    tierRanges = [];
+    let idx = 0;
+    for(let t=0;t<tiers;t++){
+      const z = (t+1)/tiers; // 0..1, closer = larger/brighter
+      const size = Math.max(0.6, cfg.radius[1]*z);
+      const alpha = 0.18 + 0.72*z;
+      // darker/deeper red further away, brighter near
+      const rr = Math.round(r*0.5 + r*0.5*z);
+      const fillStyle = `rgba(${rr},${Math.round(g*z)},${Math.round(b*0.3+b*0.2*z)},${alpha.toFixed(2)})`;
+      const start = idx;
+      const speed = cfg.speed[0] + (cfg.speed[1]-cfg.speed[0])*z;
+      for(let i=0;i<perTier;i++){
+        arr.push({
+          x: rand(0,w), y: rand(0,h),
+          vx: rand(-speed,speed) || speed,
+          vy: rand(-speed,speed) || speed
+        });
+        idx++;
+      }
+      tierRanges.push({ start, end: idx, fillStyle, size });
+    }
+    return arr;
+  }
+
+  function makeParticles(level){
+    const cfg = LEVELS[level];
+    if(cfg.mode === 'rect3d') return makeParticlesRect3D(cfg);
+    return makeParticlesArc(cfg);
   }
 
   function setLevel(lvl){
@@ -462,7 +541,9 @@
     document.querySelectorAll('.lvl-btn').forEach(b=>{
       b.classList.toggle('active', Number(b.dataset.lvl) === lvl);
     });
-    statCountEl.textContent = LEVELS[lvl].count;
+    statCountEl.textContent = LEVELS[lvl].count.toLocaleString('vi-VN');
+    dangerWarn.classList.toggle('show', lvl === 8);
+    toggleBtn.classList.toggle('danger', lvl === 8 && !running);
     if(running){ particles = makeParticles(lvl); }
   }
 
@@ -481,6 +562,23 @@
     } else {
       stageCtx.fillStyle = `rgba(6,8,7,${cfg.trailAlpha})`;
       stageCtx.fillRect(0,0,w,h);
+    }
+
+    if(cfg.mode === 'rect3d'){
+      // Tiered fast path: minimal fillStyle switches, plain fillRect (no shadow/path cost)
+      for(let t=0;t<tierRanges.length;t++){
+        const tier = tierRanges[t];
+        stageCtx.fillStyle = tier.fillStyle;
+        const s = tier.size;
+        for(let i=tier.start;i<tier.end;i++){
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy;
+          if(p.x < 0 || p.x > w) p.vx *= -1;
+          if(p.y < 0 || p.y > h) p.vy *= -1;
+          stageCtx.fillRect(p.x, p.y, s, s);
+        }
+      }
+      return;
     }
 
     const [r,g,b] = cfg.color;
@@ -504,7 +602,6 @@
     const w = scopeCanvas.width, h = scopeCanvas.height;
     scopeCtx.clearRect(0,0,w,h);
 
-    // grid
     scopeCtx.strokeStyle = 'rgba(255,255,255,0.05)';
     scopeCtx.lineWidth = 1;
     const rows = 4;
@@ -520,12 +617,14 @@
 
     const maxScale = 144;
     const step = w / (fpsHistory.length - 1 || 1);
+    const lineColor = currentLevel === 8 ? '#ff1f2e' : '#4fe38a';
+    const glowColor = currentLevel === 8 ? 'rgba(255,31,46,0.7)' : 'rgba(79,227,138,0.7)';
 
     scopeCtx.beginPath();
     scopeCtx.lineWidth = Math.max(1.5, h*0.014);
-    scopeCtx.strokeStyle = '#4fe38a';
+    scopeCtx.strokeStyle = lineColor;
     scopeCtx.shadowBlur = 8;
-    scopeCtx.shadowColor = 'rgba(79,227,138,0.7)';
+    scopeCtx.shadowColor = glowColor;
     for(let i=0;i<fpsHistory.length;i++){
       const x = i*step;
       const v = Math.min(fpsHistory[i], maxScale);
@@ -554,7 +653,7 @@
     smoothedFps = smoothedFps === 0 ? instFps : smoothedFps*0.9 + instFps*0.1;
 
     frameSkip++;
-    if(frameSkip > 6){ // ignore warm-up frames
+    if(frameSkip > 6){
       statMin = Math.min(statMin, instFps);
       statMax = Math.max(statMax, instFps);
       sumFps += instFps;
@@ -592,9 +691,13 @@
   }
 
   function start(){
+    if(currentLevel === 8){
+      const ok = confirm('⚠️ Mức "Tận thế" dùng 1.000.000 hạt — có thể khiến máy yếu bị đơ nặng hoặc trình duyệt báo "không phản hồi".\n\nVẫn muốn chạy?');
+      if(!ok) return;
+    }
     resizeCanvases();
     particles = makeParticles(currentLevel);
-    statCountEl.textContent = LEVELS[currentLevel].count;
+    statCountEl.textContent = LEVELS[currentLevel].count.toLocaleString('vi-VN');
     statMin = Infinity; statMax = 0; sumFps = 0; sampleCount = 0;
     fpsHistory = [];
     smoothedFps = 0; lastTime = 0; frameSkip = 0;
@@ -604,6 +707,7 @@
     fpsLblEl.textContent = 'ĐANG ĐO...';
     toggleBtn.textContent = '■ DỪNG';
     toggleBtn.classList.add('running');
+    toggleBtn.classList.remove('danger');
     rafId = requestAnimationFrame(loop);
   }
 
@@ -612,6 +716,7 @@
     if(rafId) cancelAnimationFrame(rafId);
     toggleBtn.textContent = '▶ BẮT ĐẦU';
     toggleBtn.classList.remove('running');
+    toggleBtn.classList.toggle('danger', currentLevel === 8);
     fpsLblEl.textContent = sampleCount > 0 ? 'HOÀN TẤT — xem kết quả bên dưới' : 'CHƯA CHẠY';
     idleMsg.style.display = sampleCount > 0 ? 'none' : 'flex';
   }
