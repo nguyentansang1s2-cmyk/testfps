@@ -410,6 +410,47 @@
     .stats{grid-template-columns:1fr 1fr 1fr; gap:6px;}
     .stage{height:200px;}
   }
+
+  /* ---- fullscreen test overlay: stage takes over the whole viewport while running ---- */
+  body.test-fullscreen{ overflow:hidden; }
+  .stage.fullscreen{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    width:100vw;
+    height:100vh;
+    border:none;
+    border-radius:0;
+  }
+  .stage.fullscreen .stage-label{ display:none; }
+  .stage.fullscreen .readout{
+    position:absolute;
+    top:0; left:0; right:0;
+    z-index:5;
+    border-radius:0;
+    background:transparent;
+    border:none;
+  }
+  .stage.fullscreen .readout > div{
+    background:rgba(8,10,9,0.6);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+  }
+  .stage.fullscreen #toggleBtn{
+    position:absolute;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:5;
+    width:auto;
+    min-width:220px;
+    flex:none;
+    box-shadow:0 6px 24px rgba(0,0,0,0.5);
+  }
+  @media (max-width:640px){
+    .stage.fullscreen .readout{ grid-template-columns:1fr; }
+    .stage.fullscreen .fps-main .val{ font-size:56px; }
+  }
 </style>
 </head>
 <body>
@@ -547,6 +588,28 @@
   const toggleBtn = document.getElementById('toggleBtn');
   const resetBtn = document.getElementById('resetBtn');
   const devtag = document.getElementById('devtag');
+  const stageEl = document.querySelector('.stage');
+  const readoutEl = document.querySelector('.readout');
+  const readoutOriginalParent = readoutEl.parentNode;
+  const readoutOriginalNext = readoutEl.nextSibling;
+  const toggleOriginalParent = toggleBtn.parentNode;
+  const toggleOriginalNext = toggleBtn.nextSibling;
+
+  function enterFullscreenTest(){
+    stageEl.appendChild(readoutEl);
+    stageEl.appendChild(toggleBtn);
+    stageEl.classList.add('fullscreen');
+    document.body.classList.add('test-fullscreen');
+    requestAnimationFrame(resizeCanvases);
+  }
+  function exitFullscreenTest(){
+    if(!stageEl.classList.contains('fullscreen')) return;
+    readoutOriginalParent.insertBefore(readoutEl, readoutOriginalNext);
+    toggleOriginalParent.insertBefore(toggleBtn, toggleOriginalNext);
+    stageEl.classList.remove('fullscreen');
+    document.body.classList.remove('test-fullscreen');
+    requestAnimationFrame(resizeCanvases);
+  }
 
   function resizeCanvases(){
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -560,7 +623,6 @@
 
   function rand(a,b){ return a + Math.random()*(b-a); }
 
-  // Standard particle builder (levels 1-6): simple bouncing circles
   function makeParticlesArc(cfg){
     const w = stageCanvas.width, h = stageCanvas.height;
     const arr = [];
@@ -576,11 +638,6 @@
     return arr;
   }
 
-  // "Tận thế" builder: combines several load types instead of just raw particle
-  // count — base particle field (typed arrays, ramps up over time), a moving
-  // starfield background layer, and a spatial-hash grid used for cheap O(n)
-  // collision detection (no O(n²) pairwise checks, which would be infeasible
-  // at millions of particles).
   function makeParticlesApocalypse(cfg){
     const w = stageCanvas.width, h = stageCanvas.height;
     const n = cfg.count;
@@ -604,11 +661,9 @@
         pvy[i] = rand(-speed,speed) || speed;
       }
       idx = end;
-      // fillStyle recomputed live each frame (hue cycling) — see drawStage
       tierRanges.push({ start, end, size, z });
     }
 
-    // moving starfield background (small, cheap — parallax layer behind particles)
     const sc = cfg.starCount;
     const sx = new Float32Array(sc), sy = new Float32Array(sc), sspeed = new Float32Array(sc), sr = new Float32Array(sc);
     for(let i=0;i<sc;i++){
@@ -617,9 +672,6 @@
       sr[i] = rand(0.4,1.6);
     }
 
-    // spatial-hash grid for O(n) collision: one cell remembers the last
-    // particle index seen this frame; a second particle landing on the same
-    // cell "collides" and both bounce. Reset (fill -1) once per frame.
     const grid = new Int32Array(cfg.gridCols * cfg.gridRows);
 
     return { px, py, pvx, pvy, n, sx, sy, sspeed, sr, sc, grid };
@@ -644,7 +696,7 @@
   }
 
   document.getElementById('levels').addEventListener('click', (e)=>{
-    if(running) return; // locked mid-test — must finish (or press Dừng) before switching level
+    if(running) return;
     const btn = e.target.closest('.lvl-btn');
     if(!btn) return;
     setLevel(Number(btn.dataset.lvl));
@@ -662,9 +714,6 @@
     }
 
     if(cfg.mode === 'apocalypse'){
-      // Ramp-up: instead of unleashing millions of particles on frame 1 (which can
-      // freeze/crash a weak tab before the test even starts), grow the number of
-      // "live" particles from a small seed up to the full count over RAMP_SECONDS.
       const n = cfg.count;
       let rampFrac = Math.min(1, elapsed / RAMP_SECONDS);
       rampFrac = RAMP_START_FRAC + (1 - RAMP_START_FRAC) * rampFrac;
@@ -672,7 +721,6 @@
 
       const { px, py, pvx, pvy, sx, sy, sspeed, sr, sc, grid } = particles;
 
-      // 🌌 moving starfield background — cheap parallax layer behind everything
       stageCtx.fillStyle = 'rgba(210,225,255,0.85)';
       for(let i=0;i<sc;i++){
         sy[i] += sspeed[i] * (dt/16.7 || 1);
@@ -684,9 +732,6 @@
       }
       stageCtx.globalAlpha = 1;
 
-      // 🔄 world-level rotation wobble + pulsing scale — one transform for the
-      // whole frame (cheap: a matrix op, not a per-particle cost) satisfies
-      // "xoay / co giãn" without having to rotate millions of shapes individually.
       const wobble = Math.sin(elapsed*0.55) * 0.035;
       const scalePulse = 1 + 0.1*Math.sin(elapsed*2.2);
       stageCtx.save();
@@ -695,7 +740,6 @@
       stageCtx.scale(scalePulse, scalePulse);
       stageCtx.translate(-w/2, -h/2);
 
-      // 💥 reset the O(n) collision grid for this frame
       grid.fill(-1);
       const gCols = cfg.gridCols, gRows = cfg.gridRows;
       const cellW = w/gCols, cellH = h/gRows;
@@ -704,17 +748,12 @@
       stageCtx.shadowColor = 'rgba(255,60,60,0.9)';
       for(let t=0;t<tierRanges.length;t++){
         const tier = tierRanges[t];
-        if(tier.start >= rampActiveCount) break; // this tier hasn't "spawned" yet
+        if(tier.start >= rampActiveCount) break;
         const drawEnd = Math.min(tier.end, rampActiveCount);
-        // ✨ continuous color cycling per tier (hue rotates with elapsed time)
         const hue = (elapsed*24 + t*45) % 360;
         const alpha = 0.25 + 0.65*tier.z;
         stageCtx.fillStyle = `hsla(${hue.toFixed(0)},85%,58%,${alpha.toFixed(2)})`;
         const s = tier.size;
-        // ✨ glow/bloom budget: only a fixed small subset (not tied to total
-        // count) gets shadowBlur — full shadowBlur across millions of shapes
-        // would be a software-rasterizer wall no GPU can help with, which
-        // defeats the point of a hardware-scaling benchmark.
         let glowLeft = (t === lastTier) ? cfg.glowCount : 0;
         for(let i=tier.start;i<drawEnd;i++){
           let x = px[i] + pvx[i];
@@ -723,9 +762,6 @@
           if(y < 0 || y > h) pvy[i] *= -1;
           px[i] = x; py[i] = y;
 
-          // 💥 spatial-hash collision: two particles landing in the same cell
-          // this frame bounce off each other (swap velocities) — real, if
-          // approximate, physics without an infeasible O(n²) pairwise check.
           const gx = (x/cellW)|0, gy = (y/cellH)|0;
           const cell = (gy < 0 ? 0 : gy >= gRows ? gRows-1 : gy) * gCols + (gx < 0 ? 0 : gx >= gCols ? gCols-1 : gx);
           const other = grid[cell];
@@ -735,10 +771,6 @@
           }
           grid[cell] = i;
 
-          // 🌊 wave effect: sinusoidal vertical displacement, stronger for
-          // nearer tiers — this trig call also guarantees real CPU cost that
-          // scales honestly with rampActiveCount (unlike a bare fillRect,
-          // which browsers can rasterize suspiciously fast).
           const waveY = Math.sin(elapsed*2 + x*0.01) * 3 * tier.z;
 
           if(glowLeft > 0){ stageCtx.shadowBlur = 16; glowLeft--; }
@@ -805,30 +837,18 @@
     scopeCtx.shadowBlur = 0;
   }
 
-  // Rank badge based on which level was tested and how close avg FPS got to
-  // that level's own target (see the reference table / LEVELS[].targetFps).
   function rankFor(level, avg){
     const cfg = LEVELS[level];
     const ratio = avg / cfg.targetFps;
     const LADDER = ["🥔 Máy khoai","📱 Văn phòng","💻 Gaming","🔥 Hiệu năng cao","🚀 Quái vật","👑 Titan","☠️ Vượt Tận thế"];
 
     if(level >= 7){
-      // "Tận thế" is the hardest bar — only actually hitting its own target
-      // (≈60fps) earns the top badge; nothing else does, no matter the level.
       if(ratio >= 1) return LADDER[6];
-      // truly 0fps / tab froze solid — bottom badge, whatever the level.
       if(avg <= 0.5) return LADDER[0];
-      // survived a decent chunk of the target without hitting it — solid.
       if(ratio >= 0.5) return LADDER[5];
-      // "trụ được xíu": alive but far below target — one tier above potato,
-      // since merely not freezing under Tận thế's combined load is itself
-      // a real result, distinct from a total lockup.
       return LADDER[1];
     }
 
-    // Levels 1-6: these bars are supposed to be very reachable for their
-    // reference GPU tier, so falling well short (<50% of target) means
-    // genuinely weak hardware — potato, regardless of which level it was.
     const passBadge = Math.min(level, 5);
     let idx;
     if(ratio >= 1) idx = passBadge;
@@ -889,6 +909,7 @@
   }
 
   function start(){
+    cancelHold();
     resizeCanvases();
     particles = makeParticles(currentLevel);
     statCountEl.textContent = LEVELS[currentLevel].count.toLocaleString('vi-VN');
@@ -903,12 +924,14 @@
     toggleBtn.classList.add('running');
     toggleBtn.classList.remove('danger');
     document.getElementById('levels').classList.add('locked');
+    enterFullscreenTest();
     rafId = requestAnimationFrame(loop);
   }
 
   function stop(){
     running = false;
     if(rafId) cancelAnimationFrame(rafId);
+    exitFullscreenTest();
     toggleBtn.textContent = currentLevel === 7 ? 'GIỮ ĐỂ BẮT ĐẦU' : '▶ BẮT ĐẦU';
     toggleBtn.classList.remove('running');
     toggleBtn.classList.toggle('danger', currentLevel === 7);
@@ -933,12 +956,6 @@
     idleMsg.style.display = 'flex';
   }
 
-  // Starting "Tận thế" requires a deliberate press-and-hold (HOLD_MS) instead
-  // of a single tap/click — a stray tap while scrolling on mobile is easy to
-  // land, but holding for ~0.7s is not, so this is a much safer guard than a
-  // native confirm() dialog (whose OK button is itself just as easy to
-  // mis-tap). Other levels still start on a normal tap. Stopping is always
-  // instant, no hold needed.
   const HOLD_MS = 700;
   let holdRaf = null, holdStartTs = 0;
 
@@ -974,7 +991,7 @@
     }
   });
   ['pointerup','pointercancel','pointerleave'].forEach(evt=>{
-    toggleBtn.addEventListener(evt, ()=>{ if(!running) cancelHold(); });
+    toggleBtn.addEventListener(evt, ()=>{ cancelHold(); });
   });
 
   resetBtn.addEventListener('click', resetAll);
