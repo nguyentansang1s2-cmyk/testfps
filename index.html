@@ -92,9 +92,14 @@
   /* level selector */
   .levels{
     display:grid;
-    grid-template-columns:repeat(8,1fr);
+    grid-template-columns:repeat(7,1fr);
     gap:6px;
     margin-bottom:8px;
+  }
+  .levels.locked{
+    opacity:0.45;
+    pointer-events:none;
+    filter:saturate(0.5);
   }
   .lvl-btn{
     position:relative;
@@ -146,8 +151,7 @@
   .lvl-btn.active[data-lvl="4"]{border-color:var(--l4); border-bottom-color:var(--l4); box-shadow:0 0 14px -6px var(--l4);}
   .lvl-btn.active[data-lvl="5"]{border-color:var(--l5); border-bottom-color:var(--l5); box-shadow:0 0 14px -6px var(--l5);}
   .lvl-btn.active[data-lvl="6"]{border-color:var(--l6); border-bottom-color:var(--l6); box-shadow:0 0 14px -6px var(--l6);}
-  .lvl-btn.active[data-lvl="7"]{border-color:var(--l7); border-bottom-color:var(--l7); box-shadow:0 0 16px -4px var(--l7);}
-  .lvl-btn.active[data-lvl="8"]{border-color:var(--l8); border-bottom-color:var(--l8); box-shadow:0 0 20px -3px var(--l8); animation:pulse-danger 1s ease-in-out infinite;}
+  .lvl-btn.active[data-lvl="7"]{border-color:var(--l8); border-bottom-color:var(--l8); box-shadow:0 0 20px -3px var(--l8); animation:pulse-danger 1s ease-in-out infinite;}
 
   @keyframes pulse-danger{
     0%,100%{box-shadow:0 0 20px -3px var(--l8);}
@@ -160,12 +164,51 @@
   .lvl-btn[data-lvl="4"] .bars i:nth-child(-n+4){background:var(--l4);}
   .lvl-btn[data-lvl="5"] .bars i:nth-child(-n+5){background:var(--l5);}
   .lvl-btn[data-lvl="6"] .bars i:nth-child(-n+6){background:var(--l6);}
-  .lvl-btn[data-lvl="7"] .bars i:nth-child(-n+7){background:var(--l7);}
-  .lvl-btn[data-lvl="8"] .bars i:nth-child(-n+8){background:var(--l8);}
+  .lvl-btn[data-lvl="7"] .bars i:nth-child(-n+7){background:var(--l8);}
 
-  .lvl-btn[data-lvl="8"] .name{color:var(--l8);}
+  .lvl-btn[data-lvl="7"] .name{color:var(--l8);}
 
-  /* warning banner for level 8 */
+  /* reference table (cấu hình dự kiến theo cấp độ) */
+  .ref-table{
+    margin-bottom:14px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:8px 12px;
+  }
+  .ref-table summary{
+    cursor:pointer;
+    color:var(--phosphor);
+    font-weight:600;
+    letter-spacing:0.3px;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ref-table table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+  }
+  .ref-table th{
+    text-align:left;
+    color:var(--muted-2);
+    font-size:10px;
+    letter-spacing:0.5px;
+    padding:4px 6px;
+    border-bottom:1px solid var(--line);
+  }
+  .ref-table td{
+    padding:5px 6px;
+    border-bottom:1px solid var(--line);
+    color:var(--text);
+    font-size:11px;
+  }
+  .ref-table tr:last-child td{color:var(--l8); font-weight:700;}
+
+  /* warning banner for the "Tận thế" level */
   .danger-warn{
     display:none;
     font-family:'JetBrains Mono',monospace;
@@ -238,6 +281,10 @@
     font-size:19px;
     font-weight:700;
     color:var(--text);
+  }
+  .stat .v#statGrade{
+    font-size:13px;
+    white-space:nowrap;
   }
 
   /* stress canvas */
@@ -315,9 +362,13 @@
   }
   #toggleBtn{
     flex:1;
+    position:relative;
+    overflow:hidden;
     background:var(--phosphor);
     color:#06110b;
     border-color:var(--phosphor);
+    -webkit-user-select:none; user-select:none;
+    touch-action:manipulation;
   }
   #toggleBtn:active{transform:scale(0.98);}
   #toggleBtn.running{
@@ -329,6 +380,14 @@
     background:var(--l8);
     border-color:var(--l8);
     color:#1a0508;
+  }
+  #toggleBtn.holding::before{
+    content:'';
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:var(--hold-progress, 0%);
+    background:rgba(255,255,255,0.35);
+    pointer-events:none;
   }
   #resetBtn{color:var(--muted); background:var(--panel-2);}
   #resetBtn:hover{color:var(--text); border-color:var(--muted);}
@@ -365,19 +424,27 @@
   </header>
 
   <div class="levels" id="levels">
-    <div class="lvl-btn" data-lvl="1"><span class="n">01</span><span class="name">Cực nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="2"><span class="n">02</span><span class="name">Siêu nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="3"><span class="n">03</span><span class="name">Nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="4"><span class="n">04</span><span class="name">Trung bình</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="5"><span class="n">05</span><span class="name">Hơi nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="6"><span class="n">06</span><span class="name">Nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="7"><span class="n">07</span><span class="name">Bất khả thi</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="lvl-btn" data-lvl="8"><span class="n">08</span><span class="name">Tận thế</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="1"><span class="n">01</span><span class="name">Cực nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="2"><span class="n">02</span><span class="name">Nhẹ</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="3"><span class="n">03</span><span class="name">Trung bình</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="4"><span class="n">04</span><span class="name">Nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="5"><span class="n">05</span><span class="name">Siêu nặng</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="6"><span class="n">06</span><span class="name">Địa ngục</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="lvl-btn" data-lvl="7"><span class="n">07</span><span class="name">Tận thế</span><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   </div>
 
+  <details class="ref-table">
+    <summary>Bảng tham chiếu cấu hình dự kiến</summary>
+    <table>
+      <thead><tr><th>Cấp độ</th><th>Mục tiêu</th><th>Cấu hình dự kiến</th></tr></thead>
+      <tbody id="refTableBody"></tbody>
+    </table>
+  </details>
+
+
   <div class="danger-warn" id="dangerWarn">
-    ⚠ <b>MỨC TẬN THẾ</b> — 10.000.000 hạt, phối màu đỏ giả lập chiều sâu 3D. Cực kỳ nặng: máy yếu / điện thoại có thể
-    <b>đơ vài giây</b> hoặc trình duyệt báo "trang không phản hồi". Nhấn Bắt đầu sẽ có xác nhận trước khi chạy.
+    ⚠ <b>MỨC TẬN THẾ</b> — tổ hợp 2-5 triệu hạt + sóng + glow/bloom + sao nền + va chạm + xoay/co giãn/đổi màu liên tục. Cực kỳ nặng: máy yếu / điện thoại có thể
+    <b>đơ vài giây</b> hoặc trình duyệt báo "trang không phản hồi". Phải <b>giữ nút Bắt đầu ~1 giây</b> mới kích hoạt, tránh chạm nhầm.
   </div>
 
   <div class="readout">
@@ -415,9 +482,10 @@
   </div>
 
   <div class="footnote">
-    <b>Cách dùng:</b> chọn 1 trong 8 mức tải, bấm Bắt đầu — bài đo sẽ tự chạy đúng 15 giây rồi tự dừng và hiện kết quả.
+    <b>Cách dùng:</b> chọn 1 trong 7 mức tải, bấm Bắt đầu — bài đo sẽ tự chạy đúng 15 giây rồi tự dừng và hiện kết quả. Trong lúc đang đo, không thể đổi sang mức khác — phải đợi xong hoặc bấm Dừng trước.
     Có thể bấm Dừng sớm hơn nếu muốn. Mức càng cao thì càng nhiều vật thể + hiệu ứng đổ bóng, buộc GPU/CPU làm việc nhiều hơn.
-    Mức "Tận thế" tăng dần từ ít hạt lên 10 triệu hạt đỏ có chiều sâu giả 3D trong ~10 giây đầu — càng về sau càng nặng, hầu như không máy nào giữ được khung hình mượt tới cuối.
+    Mức "Tận thế" tăng dần từ ít lên 2-5 triệu hạt trong ~6 giây đầu, kết hợp thêm sóng, glow/bloom, sao nền chuyển động, va chạm giữa các hạt, và xoay/co giãn/đổi màu liên tục — tạo áp lực lên cả CPU lẫn GPU thay vì chỉ tăng số lượng hình vẽ.
+    Lưu ý: cuộn trang có thể vẫn mượt dù canvas giật, vì cuộn và vẽ canvas chạy trên 2 luồng xử lý khác nhau của trình duyệt — số FPS phản ánh đúng tốc độ khung hình của canvas, không phải độ mượt toàn trang.
     Kết quả chỉ mang tính so sánh tương đối giữa các thiết bị/trình duyệt, không phải chỉ số benchmark chính thức.
   </div>
 
@@ -426,26 +494,33 @@
 <script>
 (function(){
   const LEVELS = {
-    1: { name:"Cực nhẹ",    count:25,      radius:[2,3.5], speed:[0.3,1.0], shadow:0,  trailAlpha:1,    color:[62,207,127],  mode:'arc' },
-    2: { name:"Siêu nhẹ",   count:70,      radius:[2,4],   speed:[0.4,1.2], shadow:0,  trailAlpha:1,    color:[79,227,138],  mode:'arc' },
-    3: { name:"Nhẹ",        count:280,     radius:[2,4.5], speed:[0.5,1.6], shadow:0,  trailAlpha:1,    color:[143,227,79],  mode:'arc' },
-    4: { name:"Trung bình", count:900,     radius:[2,5],   speed:[0.6,2.0], shadow:6,  trailAlpha:0.35, color:[227,199,79],  mode:'arc' },
-    5: { name:"Hơi nặng",   count:2200,    radius:[2,5.5], speed:[0.8,2.4], shadow:14, trailAlpha:0.16, color:[227,154,79],  mode:'arc' },
-    6: { name:"Nặng",       count:5000,    radius:[2,6],   speed:[1.0,2.8], shadow:24, trailAlpha:0.08, color:[239,92,92],   mode:'arc' },
-    7: { name:"Bất khả thi",count:12000,   radius:[1.5,5], speed:[1.2,3.2], shadow:34, trailAlpha:0.04, color:[255,61,158],  mode:'arc' },
-    8: { name:"Tận thế",    count:10000000,radius:[0.5,2.0],speed:[0.4,2.2],shadow:0,  trailAlpha:1,    color:[255,31,46],   mode:'rect3d', tiers:8 }
+    1: { name:"Cực nhẹ",    dot:"🟢", targetFps:300, targetLabel:"300+ FPS", gpuRef:"Intel UHD, Vega 7",
+         count:30,    radius:[2,3.5], speed:[0.3,1.0], shadow:0,  trailAlpha:1,    color:[62,207,127],  mode:'arc' },
+    2: { name:"Nhẹ",        dot:"🔵", targetFps:200, targetLabel:"200+ FPS", gpuRef:"GTX 1050, GTX 1650",
+         count:400,   radius:[2,4],   speed:[0.4,1.3], shadow:0,  trailAlpha:1,    color:[79,157,227],  mode:'arc' },
+    3: { name:"Trung bình", dot:"🟡", targetFps:144, targetLabel:"144+ FPS", gpuRef:"RTX 2060, RTX 3050",
+         count:1600,  radius:[2,4.5], speed:[0.6,1.8], shadow:8,  trailAlpha:0.3,  color:[227,199,79],  mode:'arc' },
+    4: { name:"Nặng",       dot:"🟠", targetFps:120, targetLabel:"120+ FPS", gpuRef:"RTX 3060, RTX 4060",
+         count:4200,  radius:[2,5],   speed:[0.8,2.2], shadow:16, trailAlpha:0.16, color:[227,154,79],  mode:'arc' },
+    5: { name:"Siêu nặng",  dot:"🔴", targetFps:90,  targetLabel:"90+ FPS",  gpuRef:"RTX 4070, RTX 4080",
+         count:9000,  radius:[1.8,5.5],speed:[1.0,2.6],shadow:26, trailAlpha:0.08, color:[239,92,92],   mode:'arc' },
+    6: { name:"Địa ngục",   dot:"⚫", targetFps:60,  targetLabel:"60+ FPS",  gpuRef:"RTX 4090",
+         count:18000, radius:[1.5,5], speed:[1.2,3.0], shadow:36, trailAlpha:0.04, color:[255,61,158],  mode:'arc' },
+    7: { name:"Tận thế",    dot:"☠️", targetFps:60,  targetLabel:"Chỉ máy cực mạnh mới đạt 60 FPS", gpuRef:"RTX 5090 hoặc GPU đầu bảng tương lai",
+         count:3000000, radius:[0.5,2.0], speed:[0.4,2.2], shadow:0, trailAlpha:1, color:[255,31,46], mode:'apocalypse',
+         tiers:8, glowCount:2500, starCount:500, gridCols:140, gridRows:80 }
   };
 
   const TEST_DURATION = 15; // seconds
-  const RAMP_SECONDS = 10;  // level 8 only: seconds to ramp from a low start up to full count
-  const RAMP_START_FRAC = 0.02; // start at 2% of full count so it's not empty on frame 1
+  const RAMP_SECONDS = 6;   // "Tận thế" only: seconds to ramp from a low start up to full count
+  const RAMP_START_FRAC = 0.05; // start at 5% of full count so it's not empty on frame 1
 
-  let rampActiveCount = 0; // level 8: how many particles are "live" this frame
+  let rampActiveCount = 0; // "Tận thế": how many particles are "live" this frame
 
   let currentLevel = 1;
   let running = false;
   let particles = [];
-  let tierRanges = []; // for rect3d mode: [{start,end,fillStyle,size}]
+  let tierRanges = []; // for apocalypse mode: [{start,end,size,z}]
   let stageCanvas = document.getElementById('stress');
   let stageCtx = stageCanvas.getContext('2d');
   let scopeCanvas = document.getElementById('scope');
@@ -485,7 +560,7 @@
 
   function rand(a,b){ return a + Math.random()*(b-a); }
 
-  // Standard particle builder (levels 1-7): simple bouncing circles
+  // Standard particle builder (levels 1-6): simple bouncing circles
   function makeParticlesArc(cfg){
     const w = stageCanvas.width, h = stageCanvas.height;
     const arr = [];
@@ -501,15 +576,12 @@
     return arr;
   }
 
-  // Extreme particle builder (level 8): pseudo-3D depth field, grouped into
-  // tiers so we only switch fillStyle a handful of times per frame instead
-  // of once per particle — this is what keeps 1,000,000 points drawable at all.
-  // Uses flat typed arrays instead of an array of {x,y,vx,vy} objects.
-  // At 10,000,000 particles, plain JS objects (~80-100 bytes each incl.
-  // overhead/hidden classes) would need 1GB+ and can crash the tab before
-  // the test even starts. Float32Array packs each field into 4 bytes tight,
-  // so 4 fields x 10M x 4 bytes ≈ 160MB total — still huge, but survivable.
-  function makeParticlesRect3D(cfg){
+  // "Tận thế" builder: combines several load types instead of just raw particle
+  // count — base particle field (typed arrays, ramps up over time), a moving
+  // starfield background layer, and a spatial-hash grid used for cheap O(n)
+  // collision detection (no O(n²) pairwise checks, which would be infeasible
+  // at millions of particles).
+  function makeParticlesApocalypse(cfg){
     const w = stageCanvas.width, h = stageCanvas.height;
     const n = cfg.count;
     const px = new Float32Array(n);
@@ -518,33 +590,44 @@
     const pvy = new Float32Array(n);
     const tiers = cfg.tiers;
     const perTier = Math.floor(n / tiers);
-    const [r,g,b] = cfg.color;
     tierRanges = [];
     let idx = 0;
     for(let t=0;t<tiers;t++){
-      const z = (t+1)/tiers; // 0..1, closer = larger/brighter
+      const z = (t+1)/tiers;
       const size = Math.max(0.5, cfg.radius[1]*z);
-      const alpha = 0.18 + 0.72*z;
-      // darker/deeper red further away, brighter near
-      const rr = Math.round(r*0.5 + r*0.5*z);
-      const fillStyle = `rgba(${rr},${Math.round(g*z)},${Math.round(b*0.3+b*0.2*z)},${alpha.toFixed(2)})`;
       const start = idx;
       const speed = cfg.speed[0] + (cfg.speed[1]-cfg.speed[0])*z;
-      const end = (t === tiers-1) ? n : idx + perTier; // last tier absorbs remainder
+      const end = (t === tiers-1) ? n : idx + perTier;
       for(let i=start;i<end;i++){
         px[i] = rand(0,w); py[i] = rand(0,h);
         pvx[i] = rand(-speed,speed) || speed;
         pvy[i] = rand(-speed,speed) || speed;
       }
       idx = end;
-      tierRanges.push({ start, end, fillStyle, size });
+      // fillStyle recomputed live each frame (hue cycling) — see drawStage
+      tierRanges.push({ start, end, size, z });
     }
-    return { px, py, pvx, pvy, n };
+
+    // moving starfield background (small, cheap — parallax layer behind particles)
+    const sc = cfg.starCount;
+    const sx = new Float32Array(sc), sy = new Float32Array(sc), sspeed = new Float32Array(sc), sr = new Float32Array(sc);
+    for(let i=0;i<sc;i++){
+      sx[i] = rand(0,w); sy[i] = rand(0,h);
+      sspeed[i] = rand(0.1,0.6);
+      sr[i] = rand(0.4,1.6);
+    }
+
+    // spatial-hash grid for O(n) collision: one cell remembers the last
+    // particle index seen this frame; a second particle landing on the same
+    // cell "collides" and both bounce. Reset (fill -1) once per frame.
+    const grid = new Int32Array(cfg.gridCols * cfg.gridRows);
+
+    return { px, py, pvx, pvy, n, sx, sy, sspeed, sr, sc, grid };
   }
 
   function makeParticles(level){
     const cfg = LEVELS[level];
-    if(cfg.mode === 'rect3d') return makeParticlesRect3D(cfg);
+    if(cfg.mode === 'apocalypse') return makeParticlesApocalypse(cfg);
     return makeParticlesArc(cfg);
   }
 
@@ -554,12 +637,14 @@
       b.classList.toggle('active', Number(b.dataset.lvl) === lvl);
     });
     statCountEl.textContent = LEVELS[lvl].count.toLocaleString('vi-VN');
-    dangerWarn.classList.toggle('show', lvl === 8);
-    toggleBtn.classList.toggle('danger', lvl === 8 && !running);
+    dangerWarn.classList.toggle('show', lvl === 7);
+    toggleBtn.classList.toggle('danger', lvl === 7 && !running);
+    if(!running){ toggleBtn.textContent = lvl === 7 ? 'GIỮ ĐỂ BẮT ĐẦU' : '▶ BẮT ĐẦU'; }
     if(running){ particles = makeParticles(lvl); }
   }
 
   document.getElementById('levels').addEventListener('click', (e)=>{
+    if(running) return; // locked mid-test — must finish (or press Dừng) before switching level
     const btn = e.target.closest('.lvl-btn');
     if(!btn) return;
     setLevel(Number(btn.dataset.lvl));
@@ -576,35 +661,93 @@
       stageCtx.fillRect(0,0,w,h);
     }
 
-    if(cfg.mode === 'rect3d'){
-      // Ramp-up: instead of unleashing all 10,000,000 particles on frame 1
-      // (which can freeze/crash a weak tab before the test even starts),
-      // grow the number of "live" particles from a small seed up to the
-      // full count over RAMP_SECONDS. FPS should degrade progressively
-      // instead of falling off a cliff immediately.
+    if(cfg.mode === 'apocalypse'){
+      // Ramp-up: instead of unleashing millions of particles on frame 1 (which can
+      // freeze/crash a weak tab before the test even starts), grow the number of
+      // "live" particles from a small seed up to the full count over RAMP_SECONDS.
       const n = cfg.count;
       let rampFrac = Math.min(1, elapsed / RAMP_SECONDS);
-      rampFrac = RAMP_START_FRAC + (1 - RAMP_START_FRAC) * (rampFrac*rampFrac); // ease-in
+      rampFrac = RAMP_START_FRAC + (1 - RAMP_START_FRAC) * rampFrac;
       rampActiveCount = Math.min(n, Math.max(1, Math.floor(n * rampFrac)));
 
-      // Tiered fast path: minimal fillStyle switches, plain fillRect (no shadow/path cost),
-      // flat typed-array reads/writes (no property lookups / object overhead per particle).
-      const { px, py, pvx, pvy } = particles;
+      const { px, py, pvx, pvy, sx, sy, sspeed, sr, sc, grid } = particles;
+
+      // 🌌 moving starfield background — cheap parallax layer behind everything
+      stageCtx.fillStyle = 'rgba(210,225,255,0.85)';
+      for(let i=0;i<sc;i++){
+        sy[i] += sspeed[i] * (dt/16.7 || 1);
+        if(sy[i] > h){ sy[i] = 0; sx[i] = rand(0,w); }
+        stageCtx.globalAlpha = 0.35 + 0.45*Math.abs(Math.sin(elapsed*2 + i));
+        stageCtx.beginPath();
+        stageCtx.arc(sx[i], sy[i], sr[i], 0, Math.PI*2);
+        stageCtx.fill();
+      }
+      stageCtx.globalAlpha = 1;
+
+      // 🔄 world-level rotation wobble + pulsing scale — one transform for the
+      // whole frame (cheap: a matrix op, not a per-particle cost) satisfies
+      // "xoay / co giãn" without having to rotate millions of shapes individually.
+      const wobble = Math.sin(elapsed*0.55) * 0.035;
+      const scalePulse = 1 + 0.1*Math.sin(elapsed*2.2);
+      stageCtx.save();
+      stageCtx.translate(w/2, h/2);
+      stageCtx.rotate(wobble);
+      stageCtx.scale(scalePulse, scalePulse);
+      stageCtx.translate(-w/2, -h/2);
+
+      // 💥 reset the O(n) collision grid for this frame
+      grid.fill(-1);
+      const gCols = cfg.gridCols, gRows = cfg.gridRows;
+      const cellW = w/gCols, cellH = h/gRows;
+
+      const lastTier = tierRanges.length - 1;
+      stageCtx.shadowColor = 'rgba(255,60,60,0.9)';
       for(let t=0;t<tierRanges.length;t++){
         const tier = tierRanges[t];
         if(tier.start >= rampActiveCount) break; // this tier hasn't "spawned" yet
         const drawEnd = Math.min(tier.end, rampActiveCount);
-        stageCtx.fillStyle = tier.fillStyle;
+        // ✨ continuous color cycling per tier (hue rotates with elapsed time)
+        const hue = (elapsed*24 + t*45) % 360;
+        const alpha = 0.25 + 0.65*tier.z;
+        stageCtx.fillStyle = `hsla(${hue.toFixed(0)},85%,58%,${alpha.toFixed(2)})`;
         const s = tier.size;
+        // ✨ glow/bloom budget: only a fixed small subset (not tied to total
+        // count) gets shadowBlur — full shadowBlur across millions of shapes
+        // would be a software-rasterizer wall no GPU can help with, which
+        // defeats the point of a hardware-scaling benchmark.
+        let glowLeft = (t === lastTier) ? cfg.glowCount : 0;
         for(let i=tier.start;i<drawEnd;i++){
           let x = px[i] + pvx[i];
           let y = py[i] + pvy[i];
           if(x < 0 || x > w) pvx[i] *= -1;
           if(y < 0 || y > h) pvy[i] *= -1;
           px[i] = x; py[i] = y;
-          stageCtx.fillRect(x, y, s, s);
+
+          // 💥 spatial-hash collision: two particles landing in the same cell
+          // this frame bounce off each other (swap velocities) — real, if
+          // approximate, physics without an infeasible O(n²) pairwise check.
+          const gx = (x/cellW)|0, gy = (y/cellH)|0;
+          const cell = (gy < 0 ? 0 : gy >= gRows ? gRows-1 : gy) * gCols + (gx < 0 ? 0 : gx >= gCols ? gCols-1 : gx);
+          const other = grid[cell];
+          if(other !== -1 && other !== i){
+            const tvx = pvx[i]; pvx[i] = pvx[other]; pvx[other] = tvx;
+            const tvy = pvy[i]; pvy[i] = pvy[other]; pvy[other] = tvy;
+          }
+          grid[cell] = i;
+
+          // 🌊 wave effect: sinusoidal vertical displacement, stronger for
+          // nearer tiers — this trig call also guarantees real CPU cost that
+          // scales honestly with rampActiveCount (unlike a bare fillRect,
+          // which browsers can rasterize suspiciously fast).
+          const waveY = Math.sin(elapsed*2 + x*0.01) * 3 * tier.z;
+
+          if(glowLeft > 0){ stageCtx.shadowBlur = 16; glowLeft--; }
+          else if(t === lastTier){ stageCtx.shadowBlur = 0; }
+          stageCtx.fillRect(x, y + waveY, s, s);
         }
       }
+      stageCtx.shadowBlur = 0;
+      stageCtx.restore();
       return;
     }
 
@@ -644,8 +787,8 @@
 
     const maxScale = 144;
     const step = w / (fpsHistory.length - 1 || 1);
-    const lineColor = currentLevel === 8 ? '#ff1f2e' : '#4fe38a';
-    const glowColor = currentLevel === 8 ? 'rgba(255,31,46,0.7)' : 'rgba(79,227,138,0.7)';
+    const lineColor = currentLevel === 7 ? '#ff1f2e' : '#4fe38a';
+    const glowColor = currentLevel === 7 ? 'rgba(255,31,46,0.7)' : 'rgba(79,227,138,0.7)';
 
     scopeCtx.beginPath();
     scopeCtx.lineWidth = Math.max(1.5, h*0.014);
@@ -662,12 +805,36 @@
     scopeCtx.shadowBlur = 0;
   }
 
-  function gradeFor(avg){
-    if(avg >= 55) return "S";
-    if(avg >= 45) return "A";
-    if(avg >= 30) return "B";
-    if(avg >= 18) return "C";
-    return "D";
+  // Rank badge based on which level was tested and how close avg FPS got to
+  // that level's own target (see the reference table / LEVELS[].targetFps).
+  function rankFor(level, avg){
+    const cfg = LEVELS[level];
+    const ratio = avg / cfg.targetFps;
+    const LADDER = ["🥔 Máy khoai","📱 Văn phòng","💻 Gaming","🔥 Hiệu năng cao","🚀 Quái vật","👑 Titan","☠️ Vượt Tận thế"];
+
+    if(level >= 7){
+      // "Tận thế" is the hardest bar — only actually hitting its own target
+      // (≈60fps) earns the top badge; nothing else does, no matter the level.
+      if(ratio >= 1) return LADDER[6];
+      // truly 0fps / tab froze solid — bottom badge, whatever the level.
+      if(avg <= 0.5) return LADDER[0];
+      // survived a decent chunk of the target without hitting it — solid.
+      if(ratio >= 0.5) return LADDER[5];
+      // "trụ được xíu": alive but far below target — one tier above potato,
+      // since merely not freezing under Tận thế's combined load is itself
+      // a real result, distinct from a total lockup.
+      return LADDER[1];
+    }
+
+    // Levels 1-6: these bars are supposed to be very reachable for their
+    // reference GPU tier, so falling well short (<50% of target) means
+    // genuinely weak hardware — potato, regardless of which level it was.
+    const passBadge = Math.min(level, 5);
+    let idx;
+    if(ratio >= 1) idx = passBadge;
+    else if(ratio >= 0.5) idx = Math.max(0, passBadge - 1);
+    else idx = 0;
+    return LADDER[idx];
   }
 
   function loop(ts){
@@ -677,7 +844,7 @@
     lastTime = ts;
 
     const instFps = dt > 0 ? 1000/dt : 0;
-    smoothedFps = smoothedFps === 0 ? instFps : smoothedFps*0.9 + instFps*0.1;
+    smoothedFps = smoothedFps === 0 ? instFps : smoothedFps*0.65 + instFps*0.35;
 
     frameSkip++;
     if(frameSkip > 6){
@@ -695,10 +862,10 @@
     drawStage(dt, elapsed);
     drawScope();
 
-    fpsValEl.textContent = Math.round(instFps);
+    fpsValEl.textContent = Math.round(smoothedFps);
     statTimeEl.textContent = elapsed.toFixed(1)+'s';
 
-    if(currentLevel === 8){
+    if(currentLevel === 7){
       statCountEl.textContent = rampActiveCount.toLocaleString('vi-VN');
     }
 
@@ -707,7 +874,7 @@
       statMinEl.textContent = Math.round(statMin);
       statAvgEl.textContent = Math.round(avg);
       statMaxEl.textContent = Math.round(statMax);
-      statGradeEl.textContent = gradeFor(avg);
+      statGradeEl.textContent = rankFor(currentLevel, avg);
     }
 
     if(elapsed >= TEST_DURATION){
@@ -722,10 +889,6 @@
   }
 
   function start(){
-    if(currentLevel === 8){
-      const ok = confirm('⚠️ Mức "Tận thế": số hạt sẽ tăng dần từ ít lên 10.000.000 trong khoảng 10 giây đầu — máy yếu vẫn có thể đơ nặng hoặc trình duyệt báo "không phản hồi" khi số hạt lên cao.\n\nVẫn muốn chạy?');
-      if(!ok) return;
-    }
     resizeCanvases();
     particles = makeParticles(currentLevel);
     statCountEl.textContent = LEVELS[currentLevel].count.toLocaleString('vi-VN');
@@ -739,15 +902,17 @@
     toggleBtn.textContent = '■ DỪNG';
     toggleBtn.classList.add('running');
     toggleBtn.classList.remove('danger');
+    document.getElementById('levels').classList.add('locked');
     rafId = requestAnimationFrame(loop);
   }
 
   function stop(){
     running = false;
     if(rafId) cancelAnimationFrame(rafId);
-    toggleBtn.textContent = '▶ BẮT ĐẦU';
+    toggleBtn.textContent = currentLevel === 7 ? 'GIỮ ĐỂ BẮT ĐẦU' : '▶ BẮT ĐẦU';
     toggleBtn.classList.remove('running');
-    toggleBtn.classList.toggle('danger', currentLevel === 8);
+    toggleBtn.classList.toggle('danger', currentLevel === 7);
+    document.getElementById('levels').classList.remove('locked');
     fpsLblEl.textContent = sampleCount > 0 ? 'HOÀN TẤT — xem kết quả bên dưới' : 'CHƯA CHẠY';
     idleMsg.style.display = sampleCount > 0 ? 'none' : 'flex';
   }
@@ -768,16 +933,66 @@
     idleMsg.style.display = 'flex';
   }
 
-  toggleBtn.addEventListener('click', ()=>{
-    if(running) stop(); else start();
+  // Starting "Tận thế" requires a deliberate press-and-hold (HOLD_MS) instead
+  // of a single tap/click — a stray tap while scrolling on mobile is easy to
+  // land, but holding for ~0.7s is not, so this is a much safer guard than a
+  // native confirm() dialog (whose OK button is itself just as easy to
+  // mis-tap). Other levels still start on a normal tap. Stopping is always
+  // instant, no hold needed.
+  const HOLD_MS = 700;
+  let holdRaf = null, holdStartTs = 0;
+
+  function setHoldProgress(pct){
+    toggleBtn.style.setProperty('--hold-progress', pct + '%');
+  }
+  function cancelHold(){
+    if(holdRaf){ cancelAnimationFrame(holdRaf); holdRaf = null; }
+    toggleBtn.classList.remove('holding');
+    setHoldProgress(0);
+  }
+  function stepHold(ts){
+    if(!holdStartTs) holdStartTs = ts;
+    const pct = Math.min(100, ((ts - holdStartTs) / HOLD_MS) * 100);
+    setHoldProgress(pct);
+    if(pct >= 100){
+      cancelHold();
+      start();
+      return;
+    }
+    holdRaf = requestAnimationFrame(stepHold);
+  }
+
+  toggleBtn.addEventListener('pointerdown', (e)=>{
+    if(running){ stop(); return; }
+    if(currentLevel === 7){
+      e.preventDefault();
+      toggleBtn.classList.add('holding');
+      holdStartTs = 0;
+      holdRaf = requestAnimationFrame(stepHold);
+    } else {
+      start();
+    }
   });
+  ['pointerup','pointercancel','pointerleave'].forEach(evt=>{
+    toggleBtn.addEventListener(evt, ()=>{ if(!running) cancelHold(); });
+  });
+
   resetBtn.addEventListener('click', resetAll);
 
   window.addEventListener('resize', ()=>{
     resizeCanvases();
   });
 
+  function renderRefTable(){
+    const tbody = document.getElementById('refTableBody');
+    tbody.innerHTML = Object.keys(LEVELS).map(k=>{
+      const cfg = LEVELS[k];
+      return `<tr><td>${cfg.dot} ${cfg.name}</td><td>${cfg.targetLabel}</td><td>${cfg.gpuRef}</td></tr>`;
+    }).join('');
+  }
+
   resizeCanvases();
+  renderRefTable();
   setLevel(1);
 })();
 </script>
